@@ -1,0 +1,55 @@
+{
+  "info": {
+    "name": "Developer Landing API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/health"
+      }
+    },
+    {
+      "name": "Submit contact",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "Idempotency-Key", "value": "demo-contact-1"}
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Nikolay Ivanov\",\n  \"phone\": \"+79991234567\",\n  \"email\": \"nikolay@example.com\",\n  \"comment\": \"Хочу обсудить backend-интеграцию с AI.\",\n  \"source_page\": \"/\"\n}"
+        },
+        "url": "{{base_url}}/api/contact"
+      }
+    },
+    {
+      "name": "Metrics",
+      "request": {
+        "method": "GET",
+        "header": [
+          {"key": "X-Admin-Token", "value": "{{admin_token}}"}
+        ],
+        "url": "{{base_url}}/api/metrics"
+      }
+    },
+    {
+      "name": "Dispatch outbox",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "X-Admin-Token", "value": "{{admin_token}}"}
+        ],
+        "url": "{{base_url}}/api/admin/outbox/dispatch"
+      }
+    }
+  ],
+  "variable": [
+    {"key": "base_url", "value": "http://127.0.0.1:8000"},
+    {"key": "admin_token", "value": ""}
+  ]
+}
+
