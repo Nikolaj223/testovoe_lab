@@ -6,7 +6,7 @@ from app.core.config import Settings
 from app.main import create_app
 
 
-def test_root_index_points_to_docs_and_api(tmp_path):
+def test_root_serves_frontend_and_api_index_points_to_docs(tmp_path):
     settings = replace(
         Settings.from_env(),
         data_dir=tmp_path,
@@ -22,9 +22,14 @@ def test_root_index_points_to_docs_and_api(tmp_path):
     response = client.get("/")
 
     assert response.status_code == 200
-    assert response.json()["status"] == "ok"
-    assert response.json()["health"] == "/api/health"
-    assert response.json()["docs"] == "/docs"
+    assert "text/html" in response.headers["content-type"]
+    assert "Developer Contact API" in response.text
+
+    api_index = client.get("/api")
+    assert api_index.status_code == 200
+    assert api_index.json()["status"] == "ok"
+    assert api_index.json()["health"] == "/api/health"
+    assert api_index.json()["docs"] == "/docs"
 
 
 def test_contact_flow_uses_ai_fallback_and_file_mail(tmp_path):

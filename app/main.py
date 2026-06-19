@@ -1,5 +1,8 @@
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
 from app.api.v1.router import api_router
 from app.core.config import Settings
@@ -82,7 +85,11 @@ def create_app(settings: Settings = None) -> FastAPI:
     app.add_middleware(RequestLoggingMiddleware, settings=settings)
     app.add_middleware(RequestContextMiddleware, settings=settings)
 
-    @app.get("/", tags=["health"], summary="API index")
+    @app.get("/", include_in_schema=False)
+    async def frontend_index() -> FileResponse:
+        return FileResponse(Path("frontend") / "index.html")
+
+    @app.get("/api", tags=["health"], summary="API index")
     async def api_index() -> dict:
         return {
             "status": "ok",
