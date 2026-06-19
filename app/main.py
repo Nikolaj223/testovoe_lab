@@ -82,10 +82,21 @@ def create_app(settings: Settings = None) -> FastAPI:
     app.add_middleware(RequestLoggingMiddleware, settings=settings)
     app.add_middleware(RequestContextMiddleware, settings=settings)
 
+    @app.get("/", tags=["health"], summary="API index")
+    async def api_index() -> dict:
+        return {
+            "status": "ok",
+            "app": settings.app_name,
+            "version": settings.app_version,
+            "health": f"{settings.api_prefix}/health",
+            "contact": f"{settings.api_prefix}/contact",
+            "docs": "/docs",
+            "openapi": "/openapi.json",
+        }
+
     register_exception_handlers(app)
     app.include_router(api_router, prefix=settings.api_prefix)
     return app
 
 
 app = create_app()
-

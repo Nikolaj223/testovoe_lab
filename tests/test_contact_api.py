@@ -6,6 +6,27 @@ from app.core.config import Settings
 from app.main import create_app
 
 
+def test_root_index_points_to_docs_and_api(tmp_path):
+    settings = replace(
+        Settings.from_env(),
+        data_dir=tmp_path,
+        logs_dir=tmp_path / "logs",
+        request_log_file=tmp_path / "logs" / "requests.log",
+        app_log_file=tmp_path / "logs" / "app.log",
+        mailbox_dir=tmp_path / "mailbox",
+        openai_api_key=None,
+    )
+    app = create_app(settings)
+    client = TestClient(app)
+
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "ok"
+    assert response.json()["health"] == "/api/health"
+    assert response.json()["docs"] == "/docs"
+
+
 def test_contact_flow_uses_ai_fallback_and_file_mail(tmp_path):
     settings = replace(
         Settings.from_env(),
@@ -95,4 +116,3 @@ def test_rate_limit_returns_429(tmp_path):
     assert limited.status_code == 429
     assert limited.json()["error"]["code"] == "rate_limit_exceeded"
     assert "Retry-After" in limited.headers
-
